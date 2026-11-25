@@ -96,6 +96,36 @@ reused unchanged), and an edit that removed a placeholder layer became a new
 scene with the reason printed. Changes to fps, aspect ratio and a removed layer
 were refused before upload.
 
+### Several scenes as one video
+
+Join scenes into one render, played in order. Each source is a scene `.json`,
+an `.idm`, or the number of a scene already in the library:
+
+```bash
+strata render intro.json middle.idm 1234567 --library "<selected-id>" -o film.mp4
+strata render --timeline film.json --library "<selected-id>" -o film.mp4 --soundtrack https://…/bed.mp3
+```
+
+Every scene in one render needs the same width, height and fps. `render` reads
+them before uploading anything and stops with a table when they differ.
+`--conform` makes a scene `.json` match the first scene: it recompiles at that
+fps (refused when the scene times keyframes in frames, `f`) and fits another
+size inside the frame, centred on `--bg`. An `.idm` or a library scene is never
+changed; rebuild it from its `.json`, or put a matching scene first.
+`--dry-run` runs every check and compile without uploading.
+
+Values: `--timeline` sets them per scene, in the same shape `storyboard build`
+reads (`{"scenes": [{"scene": "a.json", "text": {"title": "Hi"}}, {"idm":
+"b.idm"}, {"id": 1234, "media": {"logo": "https://…"}}]}`, literal values only).
+`--data {layer: value}` fills a layer that exactly one scene has.
+`--soundtrack <url>` plays one track under the whole video (also on a single
+scene); a local file needs a URL first: see `strata upload` in the media guide
+before publishing one.
+The output gives the MP4, the video link, the request id and the cost, and
+saves the request the API accepted to `<out>.timeline.json`.
+*measured:* in a local frame, a 1080x1920 scene conformed into 1280x720 drew
+at 405x720, centred, and a 1920x1080 scene filled the frame.
+
 ## Review the final candidate
 
 ```bash
