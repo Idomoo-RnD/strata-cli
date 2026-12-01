@@ -55,7 +55,7 @@ strata validate scene_v1.json
 strata glyphs scene_v1.json
 strata preview scene_v1.json --at 0.5,2,4.5 -o look.png
 strata compile scene_v1.json -o scene_v1.idm
-strata render scene_v1.json --library "<selected-id>" -o scene_v1.mp4
+strata render scene_v1.json --workspace "<selected-id>" -o scene_v1.mp4
 ```
 
 These show the tools, not a mandatory command sequence for every edit.
@@ -68,33 +68,68 @@ clip duration after trim-in and any frame-rate conversion. Investigate warnings;
 record a reason when evidence shows a warning is harmless. For example, 2D
 overlap diagnostics can be misleading for intended 3D overlaps.
 
-Use the user's selected library, including an already established project
-setting or preference. If no destination is established, obtain that choice
-instead of selecting an arbitrary account library. Existing authorization
-persists. Keep generation and renders within the authorized budget;
+Use the user's selected workspace or library, including an already established
+project setting or preference ([where scenes are uploaded](#where-scenes-are-uploaded)).
+If no destination is established, obtain that choice instead of selecting an
+arbitrary workspace. Existing authorization persists. Keep generation and renders within the authorized budget;
 there is no required number of iterations.
 
 Use distinct candidate filenames or other clear version tracking. Wait for the
 render to finish and verify its returned file. A started process or printed
 job ID is not a completed video.
-The scene filename supplies its cloud library name; the internal comp `name`
+The scene filename supplies its name in the workspace; the internal comp `name`
 does not. Automatic scene history and an embedded IDM metadata stamp provide
 additional version information through `versions` and `inspect`.
 
-`render` returns the scene's id (`scene_id`). Render the same file again after an
-edit and it keeps that id: the new version replaces the scene in place, then
-renders, so anything pointing at the id gets the new version. Idomoo accepts a
-replacement only with every placeholder of the old scene (same layer names and
-kinds; new ones may be added), the same fps and the same aspect ratio. An edit
-that breaks one becomes a new scene, and the output names the rule and the new
-id. `--scene <id>` puts the file into a given scene (and fails instead);
-`--new-scene` always makes a new one. `strata replace file --scene <id>` replaces
-without rendering (`--dry-run` only checks).
+`render` returns the scene's id (`scene_id`). An unchanged file reuses its
+upload; an edited file is uploaded as a NEW scene with a new id. To keep an id,
+put the file into that scene: `render file --scene <id>` replaces it in place and
+then renders, and `strata replace file --scene <id>` replaces without rendering
+(`--dry-run` only checks). Idomoo accepts a replacement only with every
+placeholder of the old scene (same layer names and kinds; new ones may be added),
+the same fps and the same aspect ratio. A scene uploaded into a workspace keeps
+its `.idm` file there, and a replacement does not update that file.
 *measured:* on the test library, a 2-second scene was replaced in 12 s and kept
-its id; an edited file rendered three times stayed one scene id (replaced, then
-reused unchanged), and an edit that removed a placeholder layer became a new
-scene with the reason printed. Changes to fps, aspect ratio and a removed layer
-were refused before upload.
+its id; changes to fps, aspect ratio and a removed layer were refused before
+upload; a scene uploaded into a workspace and then replaced rendered the new
+version, while its stored `.idm` still downloaded byte for byte as the first upload.
+
+### Where scenes are uploaded
+
+`render`, `scene upload` and `storyboard build` upload each changed scene into a
+workspace folder, where it keeps its `.idm`, and wait until it is ready to render.
+Each workspace has one scene library, so `--library <id>` picks that library's
+workspace.
+
+```bash
+strata workspace list --search brand            # workspace id, scene library, name
+strata workspace folders <workspace-id>         # folder ids and paths
+strata render scene_v1.json --workspace <id> --folder <id-or-path> -o scene_v1.mp4
+```
+
+| Setting | Flag | Environment | Otherwise |
+|---|---|---|---|
+| Workspace | `--workspace <id or name>` | `STRATA_WORKSPACE` | the workspace of `--library`, `.idm-library`, then the `workspace` or `library` preference |
+| Folder | `--folder <id or "A / B">` | `STRATA_FOLDER` | `strata/<project folder>`, created |
+| Time bound | `--upload-timeout <s>` | `STRATA_UPLOAD_TIMEOUT` | 330 s for upload, import and readiness |
+
+A folder id must already be in the workspace; a path is created when missing.
+With no workspace set and no terminal, the command fails at once. It prints a
+line at least every 15 s while it waits. An unchanged scene reuses its upload
+only from the same workspace and folder; `--reupload` uploads it again, and a
+scene a render refused is never reused. `--new-scene` changes nothing here.
+
+| Exit | Meaning | Next step |
+|---|---|---|
+| 1 | Input error, or the render refused the scene or its values (`error_kind: cannot_render`, the full answer printed) | Read the answer; fix the scene or values |
+| 4 | The render timed out | Check later; do not render again |
+| 5 | The workspace storage failed: upload refused, import error, too slow, or the scene never ready | Run again, or use `--upload library` (the upload before 1.0.215) |
+
+A render refused as "not ready yet" is retried after 20 s and again after 30 s
+before it becomes exit 5 (`error_kind: not_ready`).
+*measured:* on the US API, three 0.12 MB scenes imported 10–12 s after their
+upload and were ready to render at the first check; a library made with
+`library create` had its workspace 4 s later.
 
 ### Several scenes as one video
 
@@ -102,8 +137,9 @@ Join scenes into one render, played in order. Each source is a scene `.json`,
 an `.idm`, or the number of a scene already in the library:
 
 ```bash
-strata render intro.json middle.idm 1234567 --library "<selected-id>" -o film.mp4
-strata render --timeline film.json --library "<selected-id>" -o film.mp4 --soundtrack https://…/bed.mp3
+strata render intro.json middle.idm 1234567 --workspace "<selected-id>" -o film.mp4
+strata render --timeline film.json --workspace "<selected-id>" -o film.mp4 --soundtrack https://…/bed.mp3
+strata render 1234567 -o one.mp4                 # one scene already uploaded, by id
 ```
 
 Every scene in one render needs the same width, height and fps. `render` reads
@@ -112,7 +148,8 @@ them before uploading anything and stops with a table when they differ.
 fps (refused when the scene times keyframes in frames, `f`) and fits another
 size inside the frame, centred on `--bg`. An `.idm` or a library scene is never
 changed; rebuild it from its `.json`, or put a matching scene first.
-`--dry-run` runs every check and compile without uploading.
+`--dry-run` runs every check and compile without uploading. A render is the
+scenes' own size, a 1080x1920 film included; `--height` only makes it smaller.
 
 Values: `--timeline` sets them per scene, in the same shape `storyboard build`
 reads (`{"scenes": [{"scene": "a.json", "text": {"title": "Hi"}}, {"idm":
@@ -124,7 +161,8 @@ before publishing one.
 The output gives the MP4, the video link, the request id and the cost, and
 saves the request the API accepted to `<out>.timeline.json`.
 *measured:* in a local frame, a 1080x1920 scene conformed into 1280x720 drew
-at 405x720, centred, and a 1920x1080 scene filled the frame.
+at 405x720, centred, and a 1920x1080 scene filled the frame; two 1080x1920
+scenes joined rendered a 1080x1920 video.
 
 ## Review the final candidate
 

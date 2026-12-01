@@ -122,7 +122,7 @@ Commands in the tables omit the `strata` prefix for readability.
 | `preview scene.json --at 0.5,2,4.5` | Iterate a look on real frames before rendering | Scene/IDM → PNG or contact sheet | Local, no upload, max 720p; close to the cloud, not the final proof ([Local preview](#local-preview)) |
 | `studio scene.json` | Let a person edit layout visually | Scene → saved guide JSON | Local browser server; interactive, so use when user participation helps |
 | `compile scene.json -o out.idm` | Make an Idomoo scene file | Compact JSON/assets → IDM | Local; embeds assets and records scene history; alias `build` |
-| `render scene.json --library <id> -o out.mp4` | Produce the video; its frames are the real rendered check | Scene/IDM → MP4, poster JPG, and URLs | Cloud; uploads once per version, renders, and spends budget |
+| `render scene.json --workspace <id> -o out.mp4` | Produce the video; its frames are the real rendered check | Scene/IDM → MP4, poster JPG, and URLs | Cloud; uploads each version into a workspace folder, renders, and spends budget ([where scenes are uploaded](delivery.md#where-scenes-are-uploaded)) |
 
 Use [scenes.md](scenes.md) for authoring and [delivery.md](delivery.md) for
 preflight and final checks.
@@ -218,7 +218,9 @@ unpacked VASCO contains baked values. See
 | Command | Purpose | What it changes |
 |---|---|---|
 | `auth status/login` | Check or configure Idomoo access | Login writes credentials; status can contact the service |
-| `library list/create` | Find or create a render destination | Cloud; use the user's selected destination |
+| `workspace list/folders` | Find the workspace and folder scenes are uploaded into | Read-only |
+| `scene upload file` | Upload a scene into a workspace folder without rendering; prints its scene id | Cloud; same destination and cache as `render` |
+| `library list/create` | Find or create a render destination (each library has a workspace) | Cloud; use the user's selected destination |
 | `skill install/refresh` | Install the CLI's bundled skill | Rewrites managed agent skill folders and prunes old content |
 | `update` | Update an installed standalone binary | Network; replaces executable and refreshes installed skills |
 | `uninstall` | Remove the CLI installation | Destructive installation cleanup |
@@ -230,6 +232,6 @@ an instruction to change the user's installation. Where `strata` is missing, see
 [If strata is not found](#if-strata-is-not-found). Keep project notes outside a
 managed installed skill directory.
 
-Render library choice can come from an explicit `--library`, project
-`.idm-library`, or a recorded preference. Reuse the existing choice. If none
-exists, resolve it before a cloud render.
+The upload destination can come from `--workspace` or `STRATA_WORKSPACE`, an
+explicit `--library`, project `.idm-library`, or a recorded preference. Reuse
+the existing choice. If none exists, resolve it before a cloud render.

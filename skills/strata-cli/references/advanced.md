@@ -437,7 +437,7 @@ object or an array of row objects; this interface does not directly read CSV.
 
 ```bash
 strata validate template.json --data rows.json
-strata render template.json --library "<selected-id>" --data rows.json --emit-timeline timeline.json -o variant.mp4
+strata render template.json --workspace "<selected-id>" --data rows.json --emit-timeline timeline.json -o variant.mp4
 ```
 
 The batch uploads/exports the template once and starts a generation for each row.

@@ -104,12 +104,13 @@ path. Try the longest and shortest real values before building.
 ## Build
 
 ```powershell
-strata storyboard build timeline.json --library <approved-id> --dry-run
-strata storyboard build timeline.json --library <approved-id>
+strata storyboard build timeline.json --workspace <approved-id> --dry-run
+strata storyboard build timeline.json --workspace <approved-id>
 ```
 
-Use a library the user approved. `build` compiles and uploads each scene that changed, reuses a scene that
-did not (the same upload cache as `render`), checks every key in the timeline against its scene, then
+Use a workspace (or library) the user approved. `build` compiles and uploads each scene that changed into a
+workspace folder, as `render` does ([where scenes are uploaded](delivery.md#where-scenes-are-uploaded)), reuses a
+scene that did not (the same upload cache as `render`), checks every key in the timeline against its scene, then
 creates the storyboard and writes `timeline.storyboard.json` (`-o` names it). A compiled scene writes its
 `.idm` beside the scene .json, as `compile` does. *measured:* 2 fresh 4 s scenes uploaded and became a
 storyboard in one run; a second build of the same scenes reused both uploads.
@@ -133,8 +134,9 @@ strata storyboard render timeline.storyboard.json --data values.json -o out.mp4
 ```
 
 Every value is a string. With the result file, a missing or unknown value stops before anything is sent; with
-a bare storyboard id the values are not checked. Output is 1080p at most (`--height` up to 1080); it defaults to
-the storyboard's own height from the result file.
+a bare storyboard id the values are not checked. Output is the storyboard's own size, from the result file;
+`--height` only makes it smaller. A bare id carries no size and renders 1080 high unless `--height` says
+otherwise. *measured:* a storyboard of two 1080x1920 scenes rendered at 1080x1920.
 
 A render costs **1 credit per started 30 seconds** (the API counts a credit as up to 30 s of video, so 40 s
 costs 2) and is never retried. *measured:* 8 s cost 1 credit and was ready 5 s after it was accepted, in 2
@@ -186,7 +188,7 @@ longest and shortest values. A black picture or silence means a placeholder lost
 | Editor preview: resource "inaccessible or corrupt" | A media parameter has no default | Renders are fine; set a default in the editor to preview there |
 
 Exit codes: 1 for input and usage errors and a refused render, 2 for a missing file or scene, 3 for API and
-network failures.
+network failures, 5 when the workspace storage fails during `build`.
 
 ## Limits
 

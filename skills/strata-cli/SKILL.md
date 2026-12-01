@@ -50,7 +50,7 @@ references, not a reading sequence.
 | Validate, render, inspect, or deliver an output | [Delivery](references/delivery.md) |
 | Resolve an error or an unexpected result | [Troubleshooting](references/troubleshooting.md) |
 
-These guides describe the Strata 1.0.214 tool surface. Check the installed version
+These guides describe the Strata 1.0.215 tool surface. Check the installed version
 and `strata <command> --help` when flags matter. Help is offline. The examples
 are starting points for mechanics; adapt their appearance to the task.
 
@@ -65,7 +65,7 @@ Use documented scene keys. Strata's compact scene format differs from raw VASCO.
 shortcut. Validate unfamiliar constructions before using them throughout a scene.
 Do not infer support from a familiar After Effects or browser property name.
 
-Use the user's selected library and existing authorization. Cloud generation
+Use the user's selected workspace (or library) and existing authorization. Cloud generation
 and renders can spend budget. Iterate a look with `strata preview scene.json
 --at 0.5,2,4.5`: it draws real frames locally, with no upload and no budget
 ([accuracy and limits](references/tools.md#local-preview)). Before a render, run
