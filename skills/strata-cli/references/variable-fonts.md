@@ -108,6 +108,6 @@ rendered with every one of these axes drawing (`YEAR`, `XROT`, `ELSH`,
   see the axes.
 - A font file is embedded in the `.idm`; a variable font with many axes is
   large (Roboto Flex 1.8 MB, Climate Crisis 3.6 MB).
-- Text on a path and a text `background_rect` are refused: the production
-  renderer draws neither. *measured:* 2026-12-08 on US: path text rendered
-  straight and no rectangle drew.
+- A text `background_rect` is refused: the production renderer does not draw
+  it. Put a solid with a `radius` mask behind the text instead. *measured:*
+  2026-12-08 on US: no rectangle drew (0 of 1 renders).
