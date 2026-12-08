@@ -38,6 +38,8 @@ references, not a reading sequence.
 | `strata` is not found here, the login is missing, or the network is blocked: install it yourself | [If strata is not found](references/tools.md#if-strata-is-not-found) |
 | Write or edit scene JSON, text, animation, shapes, masks, or groups | [Scenes](references/scenes.md) |
 | Animated display text — a headline or brand word whose letters animate in, hold and out (30 animated fonts, never for personalised text) | [Animated fonts (IDF)](references/scenes.md#animated-fonts-idf) · [the font catalog](fonts/CATALOG.md) |
+| Type that changes shape as it moves — a variable font's weight, width, tilt or a designer's own axis, animated letter by letter | [Variable fonts](references/variable-fonts.md) |
+| Bend, bulge or wave an image, a solid or a comp | [Mesh warp](references/scenes.md#mesh-warp) |
 | Generate or edit assets, use references, add speech or music | [Media](references/media.md) |
 | Make an actor speak | [Talking actors and dialogue](references/media.md#talking-actors-and-dialogue) |
 | Separate a voice from the music and sound under it, in a supplied audio or video | [Separate a voice](references/media.md#separate-a-voice-from-music) |

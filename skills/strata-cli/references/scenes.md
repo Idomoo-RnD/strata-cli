@@ -208,9 +208,13 @@ Test long and short replacement text rather than assuming fit is readable.
 }
 ```
 
-This is a fragment of a text layer. Spans must cover the whole string contiguously,
-including spaces. Overrides include `font`, `size`, `color`, `tracking`, `leading`,
-and `shift`. The compiler converts character offsets to UTF-8 offsets.
+This is a fragment of a text layer. Characters outside every span draw in the
+layer's own font, size, colour, tracking and leading, so a span can style one
+word. Give each span its own `size`: without one it draws at 48. Overrides
+include `font`, `size`, `color`, `tracking`, `leading`, `shift` and
+[`font_axes`](variable-fonts.md). The compiler converts character offsets to
+UTF-8 offsets. *measured:* 2026-12-08 on US: a span on "Dana" only, and the rest
+of "Hello Dana, one font file" drew in the layer's style.
 
 Native `underline`, `strikethrough`, and `highlight` styling does not render as
 expected in this engine. Construct those treatments with separate graphics when
@@ -523,6 +527,33 @@ lower-left, lower-right. See [tracking](advanced.md#tracking-a-surface-or-subjec
 Do not assume inner shadow, bevel, satin, or physical lighting exists.
 For an authored pin, the compact effect accepts `from` and `to` arrays of four
 `[x,y]` points, `crop`, and animation paths such as `to.upper_left`.
+
+### Mesh warp
+
+`{"type":"warp"}` bends a solid, image, video or composition layer through a
+bezier patch. Every number can be keyframes:
+
+```json
+{"type":"media","name":"flag","src":"./photo.jpg","box":[80,450,400,240],"fit":"fill",
+ "effects":[{"type":"warp","wave":{"amplitude":18,"length":260,"speed":0.8,"pin":"left"}}]}
+```
+
+| Key | Effect |
+|---|---|
+| `bend` | Arcs the top and bottom edges by this many pixels at their middle; negative bends down |
+| `bulge` | Pushes all four edges out at their middle; negative pinches in |
+| `wave` | A travelling wave: `amplitude` px, `length` px (default box width ÷ 1.5), `speed` waves/s (1), `pin` `left` (default), `right` or `none` |
+| `points` | Any of the 12 points by name (`top_left_vertex`, `top_left_tangent`, … `left_top_tangent`) as `[x,y]` from the box's top-left, or keyframes of `[x,y]` |
+
+To warp text, put it in a comp the size of its box and warp the composition
+layer: on a text layer the warp maps the whole frame, not the text's box, so the
+compiler refuses it. A warp draws only on a layer whose box starts at 0,0, so the
+compiler moves a warped layer's box to 0,0 and carries the offset in its
+transform and mask. `strata preview` draws the layer unwarped, with a note.
+*measured:* 2026-12-08 on US: a wave on an image, a bulge on a solid and a bend
+on a text comp all drew; with a raw `bezier_warp`, a solid, an image and a comp
+whose box started at 60,140 drew nothing, and points on the frame's four corners
+drew a text layer unchanged.
 
 ## Media and audio layers
 
