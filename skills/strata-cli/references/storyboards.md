@@ -87,8 +87,7 @@ A media parameter has no default, so the **storyboard editor's preview** reports
 corrupt". Renders with a value are not affected; set a default in the editor to preview there.
 
 Text whose length varies needs room: `shrink: true` alone fits a long value onto one small line; add
-`breakline: true` to let it wrap first. IDF animated fonts are never parameters: their letters are laid out
-when the scene compiles.
+`breakline: true` to let it wrap first.
 
 ## Try values locally
 

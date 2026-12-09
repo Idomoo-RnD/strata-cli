@@ -10,7 +10,6 @@ Adapt their content and timing to the request.
 - [Edit a scene from the command line](#edit-a-scene-from-the-command-line)
 - [Coordinates and anchors](#coordinates-and-anchors)
 - [Text](#text)
-- [Animated fonts (IDF)](#animated-fonts-idf)
 - [Animation](#animation)
 - [Groups and clipping](#groups-and-clipping)
 - [Shapes, masks, and mattes](#shapes-masks-and-mattes)
@@ -120,7 +119,7 @@ strata comp add scene.json card --file card.json
   warnings the change added, untouched lines of the file stay as they were, and
   `strata revert` undoes an edit.
 
-*measured:* 17 scenes, one per layer type (text, IDF text, solid, image, video,
+*measured:* 17 scenes, one per layer type (text, solid, image, video,
 JET, media, audio, comp, camera, shape3d, particles, shader, fx_layer, physics,
 repeat, matte and effects), built only with these commands from `strata init`,
 plus 42 edge cases: 213 of 213 checks passed. An edit took 3–14 s, most of it
@@ -274,6 +273,25 @@ shapes (smooth, round, triangle) can partially select the first/last unit. For d
 `hold`, as in [typewriter.json](../examples/typewriter.json).
 
 Other animator offsets include scale, rotation, tracking, skew, and color.
+
+An animator turns and scales each letter about the middle of its baseline. To
+turn it about another point, give that point as `anchor_point` (from the
+baseline middle; up is negative y) and the same value as `position`. A point
+`p` of the letter is drawn at `position + rotation·scale·(p − anchor_point)`,
+so `anchor_point` alone moves the letter by minus itself. A number for
+`rotation` or `scale` means Z degrees or the same factor on both axes. About a
+third of the font size up is the middle of a capital:
+
+```json
+{"anchor_point":[0,-30,0],"position":[0,-30,0],
+ "animate":{"rotation":[{"t":0,"v":-8},{"t":0.6,"v":8},{"t":1.2,"v":-8}]},
+ "ranges":[{"based_on":"characters","shape":"square","start":0,"end":1}]}
+```
+
+*measured:* 2026-12-09 on US, "HH" at 90 px: `anchor_point` `[0,-40,0]` alone
+drew the letters 40 px lower; with `rotation` 45 it moved them 28 px left and
+28 px down; adding `position` `[0,-40,0]` turned them about a point 40 px above
+the baseline. `strata preview` draws all three within 1 px of the render.
 `character_offset` can cycle digits; separate currency and punctuation when an
 offset would alter them. `character_value` uses a codepoint with
 `character_range: "full_unicode"`.
@@ -287,50 +305,12 @@ a string corrupts it. The documented `rtl` flag does not fix layout problems in
 the tested renderer. Check font coverage, box alignment, wrapping, and mixed
 numbers/Latin text. Test actual replacement scripts in personalized scenes.
 
-## Animated fonts (IDF)
-
-An IDF font animates every letter: each one has an intro, a hold that keeps
-moving, and an exit, drawn as VASCO layers. Strata ships 30 of them in four
-categories; [the catalog](../fonts/CATALOG.md) says what each one does, its
-colour slots and its timing. Use one on a text layer by naming it as the font:
-
-```json
-{"type": "text", "name": "title", "text": "Summer Sale", "font": "idf:fun-throwup",
- "size": 110, "box": [0, 40, 1280, 300], "align": "center middle", "fit": true,
- "idf": {"colors": {"main": "#ff3d7f"}, "timing": {"intro": 0.9, "hold": 3, "exit": 0.6}}}
-```
-
-- **`size` is the x-height in pixels**, not an em size. `"fit": true` shrinks
-  the text to the box width; validate warns when a line overflows.
-- **Colours and timing are per text:** `idf.colors` sets the font's colour slots
-  (`strata idf info <name>` lists them), `idf.timing` the intro, hold, exit and
-  stagger in seconds. A layer with a `duration` and no hold stretches the hold
-  so the last letter leaves at the layer's end.
-- **The layer still moves like a layer.** It compiles to one comp with the
-  layer's name, so `start`, `opacity`, `animate`, mattes and effects inputs act
-  on the whole word.
-- **Never a placeholder.** The letters are laid out when the scene compiles, so
-  IDF text cannot be personalised: `--data` and `--tags` refuse it. Use IDF for
-  fixed copy (titles, calls to action, a brand word) and a regular font for
-  names, numbers or anything that changes per row.
-- **Keep it to display lines.** Every letter is a comp; a paragraph in an IDF
-  font is slow and heavy. `animators`, `styles`, `shrink`, `min_size` and
-  `color` do not apply — the font draws its own letters.
-- **Check the hold.** When letters × stagger outlasts the hold, the first letters
-  leave before the last arrive; validate warns. Look at
-  `strata idf preview <name> --text "…"` before choosing, and at a strip of the
-  scene before rendering.
-
-*measured:* eight pack fonts, two per category, writing "Hello Fonts 2026!"
-(15 letters) on a 1280x720 frame compiled to IDMs of 0.4 to 6.9 MB and rendered
-in the cloud in 17 to 34 s each. The cloud frames differed from preview by a
-mean of 2.0 to 3.6 on the 0–255 scale, and 5.5 for the neon tube font, whose
-glow preview draws a little differently.
-
-When no font in the pack fits the brief, make one:
-[Make your own IDF font](advanced.md#make-your-own-idf-font).
-
 ## Animation
+
+A part that appears only for a moment belongs in its own `start`/`duration`
+window, not on a whole-length layer switched by `opacity`. *measured:* twenty
+growth steps as whole-clip layers switched by opacity timed out in the cloud
+after more than 12 minutes; the same steps in their own windows rendered in 34 s.
 
 `animate` channels accept arrays of `{t,v,ease}`. `t` is seconds relative to the
 layer's start; `f` is the frame-based alternative. Values hold before the first
@@ -476,6 +456,12 @@ A stroked mask makes exact line work. `stroke` is pixels; `cap` is `butt` or
 This is a layer fragment. Prefer this construction for exact single-color paths;
 use prepared media for textured or soft multi-color artwork.
 
+Where a stroke overlaps itself, the cloud leaves a hole in the overlap, and
+`strata preview` does not show it. Split the path where it meets itself into two
+shapes, the second with `"blend":"add"`. *measured:* 2026-12-09 on US: an open
+loop 36 px wide whose round end lay over its own start drew a white hole there;
+the same loop as two shapes joined with `add` drew solid.
+
 `repeat` expands a layer at compile time:
 
 ```json
@@ -512,8 +498,11 @@ Place effects in a layer's `effects` array. Common compact forms:
 ]
 ```
 
-The four styles combine into a layer-styles effect. Style properties can animate
-inside each effect; `enabled` can also animate. Shadow `knock:false` lets shadow
+The four styles combine into a layer-styles effect. Style properties animate
+through the effect's own `animate`, with a plain number in the property itself;
+a keyframe list in the property fails validation:
+`{"type":"glow","color":"#80B4FF","opacity":0.5,"size":12,"animate":{"opacity":[{"t":0,"v":0},{"t":1,"v":0.8}]}}`.
+`enabled` can also animate. Shadow `knock:false` lets shadow
 show under semi-transparent content. Stroke position accepts inside/center/outside.
 
 Raw effects use `name` instead of compact `type`, with actual schema properties.
