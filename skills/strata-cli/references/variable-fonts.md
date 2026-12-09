@@ -11,6 +11,7 @@ that flips its dots.
 - [Find a font's axes](#find-a-fonts-axes)
 - [Set axes](#set-axes)
 - [Animate axes per letter](#animate-axes-per-letter)
+  - [Several animators on the same letters](#several-animators-on-the-same-letters)
 - [Build from the examples](#build-from-the-examples)
 - [Limits](#limits)
 
@@ -79,6 +80,32 @@ delayed by `stagger` seconds:
 
 *measured:* 2026-12-08 on US: a per-letter `wght`+`wdth` wave, a `YROT` tilt
 from the centre and a `YEAR` melt with a 0.3 s stagger all drew as authored.
+
+### Several animators on the same letters
+
+Where two animators cover the same letters, the later one's `font_axes`
+replace the earlier one's, while `position` adds and `scale` multiplies. So
+keep every axis a letter needs in one animator, and layer motion on top in
+others. Animator `scale` is a factor, `[sx, sy, 1]`, grown from the baseline;
+it does not move the neighbours, so a letter scaled up grows into the next one.
+Animate `tracking` with it, or keep the scale small.
+
+To give each letter its own values (a wobble where no two letters match), write
+one animator per letter: letter `i` of `N` takes a `square` range from `i/N` to
+`(i+1)/N`, counting spaces but not line breaks:
+
+```json
+"animators": [
+  {"font_axes": {"MORF": 12}, "ranges": [{"based_on": "characters", "shape": "square", "start": 0, "end": 0.25}]},
+  {"font_axes": {"MORF": 48}, "ranges": [{"based_on": "characters", "shape": "square", "start": 0.25, "end": 0.5}]}
+]
+```
+
+*measured:* 2026-12-09 on US, "HHHHHH" in Roboto Flex: `wght` 900 over the
+word and then 400 over its right half drew the right half at 400 (stems 10 px
+against 20 px); with the order reversed every letter drew at 900. Two −30 px
+`position` offsets lifted the right half 60 px, and two 1.3 scales drew it 1.68
+times as tall, with its letters overlapping.
 
 ## Build from the examples
 

@@ -52,8 +52,9 @@ references, not a reading sequence.
 | Validate, render, inspect, or deliver an output | [Delivery](references/delivery.md) |
 | Resolve an error or an unexpected result | [Troubleshooting](references/troubleshooting.md) |
 
-These guides describe the Strata 1.0.215 tool surface. Check the installed version
-and `strata <command> --help` when flags matter. Help is offline. The examples
+These guides ship inside the Strata binary that installed them, so they match
+`strata --version`; `strata update` refreshes both. Check `strata <command> --help`
+when flags matter. Help is offline. The examples
 are starting points for mechanics; adapt their appearance to the task.
 
 ## Work with the tools
