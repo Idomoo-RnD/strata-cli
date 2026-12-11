@@ -70,7 +70,11 @@ Do not infer support from a familiar After Effects or browser property name.
 Use the user's selected workspace (or library) and existing authorization. Cloud generation
 and renders can spend budget. Iterate a look with `strata preview scene.json
 --at 0.5,2,4.5`: it draws real frames locally, with no upload and no budget
-([accuracy and limits](references/tools.md#local-preview)). Before a render, run
+([accuracy and limits](references/tools.md#local-preview)). While iterating,
+`strata validate scene.json --at 2,5 --no-shaders` checks and draws in one
+pass without waiting for shader bakes, and `strata apply` writes a whole
+generated scene in one validated step
+([apply](references/scenes.md#apply-a-whole-scene-spec)). Before a render, run
 `strata validate scene.json --contrast` and act on what it names
 ([what it checks](references/delivery.md#choose-the-check)). A render and
 `strata review` confirm the final.

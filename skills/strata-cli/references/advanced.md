@@ -277,7 +277,9 @@ error.
   parallel and cache them in `.strata/shaders/`; an unchanged shader is reused.
   Frames are at most 1280x720, cropped to the effect. Bake time grows with pixels
   times the work per pixel: keep loops short, and return early where the shader
-  draws nothing.
+  draws nothing. Bakes run on worker processes, one per CPU but one (at most
+  16) and fewer when the inputs need more memory than is free;
+  `STRATA_SHADER_THREADS=<n>` caps them, for fx layers too.
 
 *measured:* with the installed binary on an idle machine, a 4-second 720p clip
 at 25 fps baked in 2 to 9 s per preset on 16 workers and 6 to 46 s on 2

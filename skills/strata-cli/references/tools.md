@@ -152,6 +152,24 @@ the JSON). Frames are capped at 1280x720; `--comp name` draws one sub-comp.
 720p cap, mean 3.7, max 5.6. A frame took a median 0.4 s (90th percentile 7 s,
 with heavy blur or long media).
 
+### Check and look in one pass
+
+- `strata validate scene.json --at 2.4,5,12` runs every check and draws those
+  frames from the same compile; `preview --validate` does the same from the
+  preview side.
+- `--no-shaders` (alias `--draft`) on `validate`, `preview`, `layer`,
+  `comp` and `apply` checks structure, timing, text positions and warnings
+  without baking shader or fx layers that are not cached yet. Those layers are
+  left out of the frames, and the output names them. A bake that is already
+  cached is still used. `render` and `compile` always bake.
+- `--timings` prints where the time went: reading the spec, compile, schema,
+  checks, encoding, fetching remote media, drawing, and each bake with its frames, size, workers and cache hit
+  or miss. `--json` always includes it as `"timings"`.
+
+*measured:* validating a 640x360, 48-frame scene with an unbaked `rays` shader
+took 26.8 s (25.5 s of it the bake) and 1.7 s with `--no-shaders` (source
+checkout).
+
 Its warnings name what the engine draws differently from the scene: the
 [styled-span](scenes.md#styled-spans) treatments that do not render, media and comp
 colour tint (ignored), and an [animated solid colour](scenes.md#animation) (held at

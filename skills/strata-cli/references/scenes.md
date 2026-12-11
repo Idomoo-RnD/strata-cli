@@ -125,6 +125,32 @@ repeat, matte and effects), built only with these commands from `strata init`,
 plus 42 edge cases: 213 of 213 checks passed. An edit took 3–14 s, most of it
 the validation.
 
+## Apply a whole scene spec
+
+When you generate or rebuild a scene, write the spec once and apply it, instead
+of one `strata layer` call per layer:
+
+```bash
+strata apply scene.json spec.json            # a scene-shaped file: settings, "comps", "layers"
+strata apply scene.json --from layers/ --dry-run
+```
+
+- **A folder spec:** `layers/_scene.json` holds the settings (width, height,
+  fps, duration); each other `.json` is one layer or a list, stacked in
+  file-name order (`02` before `10`, the last on top); a sub-folder is a comp,
+  with its settings in `_comp.json` and its layers as files.
+- **Matching is by name:** new layers and comps are added, changed ones are
+  replaced whole (not merged), missing ones are removed, and the stack follows
+  the spec. A section the spec leaves out stays as it is: no `"layers"` keeps
+  the main layers, no `"comps"` keeps every comp. Settings given are set.
+- **One check:** the result is validated once. If it does not compile, nothing
+  is written. A good apply is one entry in `strata versions` and prints what was
+  added, changed, removed and restacked, with only the warnings it introduced.
+  `--json` gives the same lists. A missing scene file is created.
+
+*measured:* 20 text layers took 1.2 s with one `apply` and 24.5 s with 20
+`layer add` calls (same result, source checkout); an unchanged spec, 0.3 s.
+
 ## Coordinates and anchors
 
 `box` describes the layer's natural geometry. Without `anchor`, `position` acts
