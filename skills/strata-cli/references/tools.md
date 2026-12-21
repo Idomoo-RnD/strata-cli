@@ -183,7 +183,7 @@ audio and the cloud exporter.
 | `generate image` | Create a still from a prompt/references | Text/images → image | Cloud; local image references and URLs supported |
 | `edit image` | Revise an existing image | Source/change → image | Cloud; inspect unintended changes too |
 | `generate video` | Create footage or a performance | Prompt/frames/references → clip | Cloud; input modes cannot all be combined |
-| `generate fastvideo` | Use the older simple image-to-video path | One image/motion prompt → clip | Cloud; different capabilities from `generate video` |
+| `generate fastvideo` | Quick image-to-video, with `--model` to pick the engine (e.g. `heygen-video-1`) | One image URL/motion prompt → clip | Cloud; different capabilities from `generate video` |
 | `generate avatar` | Animate a presenter from one image and speech | Image URL/audio URL → talking clip | Cloud; the source image controls framing |
 | `generate voices` | Find a narration voice | Optional search → voice IDs | Cloud |
 | `generate narration` | Produce speech from exact text | Script/voice ID → audio | Cloud; inspect actual duration and pronunciation |

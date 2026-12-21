@@ -90,7 +90,7 @@ strata generate video "The person in [Image 1] follows the staging of <Video_1>"
 | Text | Prompt only | A new shot without supplied visual constraints |
 | Frame driven | `--first-frame`, optionally `--last-frame` | Start from a chosen composition; optionally target an ending |
 | Reference driven | Repeated `--ref-image`, `--ref-video`, `--ref-audio` | Combine identity, staging, motion, and speech references |
-| Older image animation | `generate fastvideo <image-or-url> --prompt "motion"` | Separate, simpler one-image animation interface |
+| Quick image animation | `generate fastvideo <image-url> --prompt "motion" [--model id]` | One image, one motion prompt, a choice of engine |
 
 For `generate video`, frame and reference inputs are **mutually exclusive**.
 `--ref-audio` needs at least one image or video reference, and the clip needs
@@ -98,6 +98,21 @@ sound to carry the voice, so the CLI turns `--audio` on for it. These
 combinations are checked by the CLI before the request. `fastvideo` is a separate interface;
 do not transfer the newer command's reference, endpoint-frame, or audio flags
 to it.
+
+`fastvideo --model <id>` picks the engine; without it the API chooses.
+`heygen-video-1` makes 5–15 s clips with sound in the image's own shape (it
+ignores `--ratio`). The API also lists `gemini-omni-1.1-flash-preview`,
+`dreamina-seedance-*`, `veo-*` (only with `--ratio` 16:9 or 9:16),
+`im2v-wan-full` and `im2v-longcat`; those were not tried through this command.
+The image must be a URL. The CLI refuses an unknown model id, because the API
+does not: it makes the clip on a different model and reports no error.
+*measured:* one 5 s `heygen-video-1` clip from a 16:9 photo came back in 23 s
+at 1344x768, 24 fps, with an audio track, and followed the motion prompt; a
+made-up id returned a Runway clip; a local image was refused with 422.
+
+```bash
+strata generate fastvideo "<image-url>" --prompt "The dog stands up and trots to the right. Static camera." --model heygen-video-1 --duration 5 -o dog.mp4
+```
 
 The current video interface uses URLs for frames and references. Reuse returned
 generation URLs when suitable. If an input exists only locally, follow
