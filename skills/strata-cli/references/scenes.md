@@ -7,7 +7,7 @@ Adapt their content and timing to the request.
 ## Contents
 
 - [Scene and layer model](#scene-and-layer-model)
-- [Edit a scene from the command line](#edit-a-scene-from-the-command-line)
+- [Edit a scene](#edit-a-scene)
 - [Coordinates and anchors](#coordinates-and-anchors)
 - [Text](#text)
 - [Animation](#animation)
@@ -83,73 +83,28 @@ duplicates, which changes those keys. Resolve duplicate-name warnings in the sou
 Colors accept hex or normalized RGB/RGBA arrays. Layer/text-style colors discard
 hex alpha; use `opacity` for transparency. Effect and animator colors retain alpha.
 
-## Edit a scene from the command line
+## Edit a scene
 
-Change a scene's layers with `strata layer` instead of writing a script to edit
-the JSON, and add layers with `strata apply` (below; there is no `layer add`).
-Any layer of any type goes in exactly as written, with every key this page and
-[advanced.md](advanced.md) describe:
+Edit the scene JSON directly: add, change, remove or reorder layers and comps
+in the file, with every key this page and [advanced.md](advanced.md) describe.
+There is no `strata layer`, `comp` or `apply` command (removed in 1.0.227).
 
 ```bash
-strata init scene.json --font brand.ttf
-strata layer set scene.json title '{"color":"#ff7a45","animate":{"opacity":null}}'
-strata layer move scene.json title --top
-strata layer rm scene.json old_badge
-strata layer list scene.json
-strata layer get scene.json title
-strata comp add scene.json card --file card.json
+strata init scene.json --font brand.ttf     # a starter that compiles
+strata validate scene.json --at 1,2.5       # after each edit: every check, and those frames
+strata versions scene.json                  # the versions compile and render kept
+strata revert scene.json --to 3 -o old.json
 ```
 
 - **Start:** `strata init` writes a background and a title that compile as
   written, in the `--font` you give or the first font file beside the scene;
   with neither, a background only.
-- **Input:** a layer object or a list (the first item lowest), from `--file`, a
-  `.json` path, stdin (`--file -`), or inline. Prefer a file; shells break
-  inline JSON quoting.
-- **Where:** a new layer goes on top unless you give `--bottom`, `--index N`,
-  `--before L` or `--after L`. `--comp c` targets a sub-comp; `@N` addresses a
-  layer by index (`@0` is the bottom).
-- **Changing:** `set` merges objects, replaces lists and values, and deletes a
-  key set to `null`; `--unset a.b` and `--whole` also exist.
-- **Names** are unique across the scene: `--replace` swaps the same-named layer
-  in place, and `--rename` adds the new one as `name_2`.
-- **Safety:** each change is validated first. One that stops the scene compiling
-  is refused, with the compile error naming each layer and key, and nothing is
-  written. The output lists only the
-  warnings the change added, untouched lines of the file stay as they were, and
-  `strata revert` undoes an edit.
-
-*measured:* 17 scenes, one per layer type (text, solid, image, video,
-JET, media, audio, comp, camera, shape3d, particles, shader, fx_layer, physics,
-repeat, matte and effects), built only with these commands from `strata init`,
-plus 42 edge cases: 213 of 213 checks passed. An edit took 3–14 s, most of it
-the validation.
-
-## Apply a whole scene spec
-
-When you generate or rebuild a scene, write the spec once and apply it, instead
-of one `strata layer` call per layer:
-
-```bash
-strata apply scene.json spec.json            # a scene-shaped file: settings, "comps", "layers"
-strata apply scene.json --from layers/ --dry-run
-```
-
-- **A folder spec:** `layers/_scene.json` holds the settings (width, height,
-  fps, duration); each other `.json` is one layer or a list, stacked in
-  file-name order (`02` before `10`, the last on top); a sub-folder is a comp,
-  with its settings in `_comp.json` and its layers as files.
-- **Matching is by name:** new layers and comps are added, changed ones are
-  replaced whole (not merged), missing ones are removed, and the stack follows
-  the spec. A section the spec leaves out stays as it is: no `"layers"` keeps
-  the main layers, no `"comps"` keeps every comp. Settings given are set.
-- **One check:** the result is validated once. If it does not compile, nothing
-  is written. A good apply is one entry in `strata versions` and prints what was
-  added, changed, removed and restacked, with only the warnings it introduced.
-  `--json` gives the same lists. A missing scene file is created.
-
-*measured:* 20 text layers took 1.2 s with one `apply` and 24.5 s with 20
-one-layer edits (same result, source checkout); an unchanged spec, 0.3 s.
+- **Check after every edit:** `validate` names the layer and key it rejects
+  (`layer 0 "bg" (solid): unknown key "opacty"`). Your edit stays in the file
+  either way, so fix what it names before you go on.
+- **Versions:** each `compile` or `render` of a scene that compiles keeps its
+  text (`strata versions`); `strata revert` brings one back. `validate` and a
+  failed compile keep none.
 
 ## Coordinates and anchors
 
