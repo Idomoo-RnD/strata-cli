@@ -122,7 +122,7 @@ Commands in the tables omit the `strata` prefix for readability.
 | `preview scene.json --at 0.5,2,4.5` | Iterate a look on real frames before rendering | Scene/IDM → PNG or contact sheet | Local, no upload, max 720p; close to the cloud, not the final proof ([Local preview](#local-preview)) |
 | `studio scene.json` | Let a person edit layout visually | Scene → saved guide JSON | Local browser server; interactive, so use when user participation helps |
 | `compile scene.json -o out.idm` | Make an Idomoo scene file | Compact JSON/assets → IDM | Local; embeds assets and records scene history; alias `build` |
-| `render scene.json --workspace <id> -o out.mp4` | Produce the video; its frames are the real rendered check | Scene/IDM → MP4, poster JPG, and URLs | Cloud; uploads each version into a workspace folder, renders, and spends budget ([where scenes are uploaded](delivery.md#where-scenes-are-uploaded)) |
+| `render scene.json --workspace <id> --session-id <id> -o out.mp4` | Produce the video; its frames are the real rendered check | Scene/IDM → MP4, poster JPG, and URLs | Cloud; sent as a Lucas Pro render with the session id (`0000000000` without one); uploads each version into a workspace folder, renders, and spends budget ([where scenes are uploaded](delivery.md#where-scenes-are-uploaded)) |
 
 Use [scenes.md](scenes.md) for authoring and [delivery.md](delivery.md) for
 preflight and final checks.

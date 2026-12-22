@@ -41,7 +41,8 @@ movement, and an exact data graphic should not depend on image synthesis.
 `generate image|video|fastvideo|avatar|narration|music` and `edit image` take
 `--session-id <id>`, or set `STRATA_SESSION_ID` once for the whole run. Strata
 sends it as the `x-idomoo-session-id` header, so the calls are traced to that
-session. It is optional; without one the calls work the same. Every generation
+session. It is optional; without one the calls work the same. Renders take the
+same id as their Lucas Pro session ([delivery](delivery.md#prepare-and-render)). Every generation
 also sends `x-idomoo-source-app: lucas-pro`, which needs nothing from you. An id
 with spaces or line breaks is refused before anything is sent.
 
