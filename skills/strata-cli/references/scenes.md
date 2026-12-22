@@ -86,12 +86,12 @@ hex alpha; use `opacity` for transparency. Effect and animator colors retain alp
 ## Edit a scene from the command line
 
 Change a scene's layers with `strata layer` instead of writing a script to edit
-the JSON. Any layer of any type goes in exactly as written, with every key this
-page and [advanced.md](advanced.md) describe:
+the JSON, and add layers with `strata apply` (below; there is no `layer add`).
+Any layer of any type goes in exactly as written, with every key this page and
+[advanced.md](advanced.md) describe:
 
 ```bash
 strata init scene.json --font brand.ttf
-strata layer add scene.json --file title.json --before logo
 strata layer set scene.json title '{"color":"#ff7a45","animate":{"opacity":null}}'
 strata layer move scene.json title --top
 strata layer rm scene.json old_badge
@@ -149,7 +149,7 @@ strata apply scene.json --from layers/ --dry-run
   `--json` gives the same lists. A missing scene file is created.
 
 *measured:* 20 text layers took 1.2 s with one `apply` and 24.5 s with 20
-`layer add` calls (same result, source checkout); an unchanged spec, 0.3 s.
+one-layer edits (same result, source checkout); an unchanged spec, 0.3 s.
 
 ## Coordinates and anchors
 

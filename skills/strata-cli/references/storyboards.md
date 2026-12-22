@@ -138,7 +138,8 @@ a bare storyboard id the values are not checked. Output is the storyboard's own 
 `--height` only makes it smaller. A bare id carries no size and renders 1080 high unless `--height` says
 otherwise. *measured:* a storyboard of two 1080x1920 scenes rendered at 1080x1920.
 
-A render costs **10 credits per started 30 seconds**, as the API reports it, and is never retried.
+A render costs **10 credits per started 30 seconds**, as the API reported it before 1.0.225, and is never retried.
+Like `render`, it takes `--session-id <id>` (or `STRATA_SESSION_ID`), the Lucas Pro session.
 *measured:* 8 s reported 10 credits and 41 s reported 20, 1 render each, ready about 5 s after they were accepted.
 
 The hosted video URL is built from the output name; the command adds the storyboard id and a stamp so a

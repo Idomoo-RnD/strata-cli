@@ -58,6 +58,14 @@ strata compile scene_v1.json -o scene_v1.idm
 strata render scene_v1.json --workspace "<selected-id>" -o scene_v1.mp4
 ```
 
+**Session id.** Every `render` and `storyboard render` is sent as a Lucas Pro
+render (`x-idomoo-api-mode: lucas_pro`). When you were given a Lucas Pro session
+id, pass it with `--session-id <id>` or set `STRATA_SESSION_ID` once; it goes
+as `x-idomoo-lucas-pro-session-id`. Without one the CLI sends `0000000000` (the
+API refuses a Lucas Pro render with no session header) and prints a line saying so.
+*measured:* a 2 s render with a real session id and one with `0000000000` both
+finished in about 20 s; the same render with no session header was refused (400).
+
 These show the tools, not a mandatory command sequence for every edit.
 `render` can compile scene JSON itself. A source-only task may finish before
 rendering, provided its limitations are clear.
