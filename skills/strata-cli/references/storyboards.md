@@ -226,7 +226,8 @@ longest and shortest values. A black picture or silence means a placeholder lost
 | Editor preview: resource "inaccessible or corrupt" | A media parameter has no default | Renders are fine; set a default in the editor to preview there |
 
 Exit codes: 1 for input and usage errors and a refused render, 2 for a missing file or scene, 3 for API and
-network failures, 5 when the workspace storage fails during `build`.
+network failures, 5 when the workspace storage fails during `build`, 6 when Idomoo has blocked sign-ins
+from this address (wait; do not retry).
 
 ## Limits
 

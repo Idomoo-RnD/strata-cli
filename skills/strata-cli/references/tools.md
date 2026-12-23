@@ -83,7 +83,8 @@ Fix this yourself, then continue with the request.
    and `preview` need no login, so start on those while waiting. Run
    `strata auth status`; if it exits 3 with "Not authenticated", ask the user to set
    `IDOMOO_ACCOUNT_ID` and `IDOMOO_SECRET_KEY`. Without a terminal, `strata auth login`
-   needs `--account` and `--token`. Never print the secret key.
+   needs `--account` and `--token`. Never print the secret key. Commands share one
+   sign-in, renewed before it ends, so running several at once is fine.
 5. Read a network failure as a network failure. `network error (EAI_AGAIN)`,
    `fetch failed` and `Could not resolve host` mean the environment blocks the
    address, even when the line reads "Credentials … were rejected: fetch failed":
